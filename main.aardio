@@ -157,6 +157,34 @@ if(io.exist(iniPath)){
     if(cfgPassword !== null) winform.txtMessage.print("密码：" + (#cfgPassword ? cfgPassword : "（空）"));
 }
 
+// ★ 命令行参数优先级最高：覆盖 config.ini 的 WWWRoot / Port / Password ★
+//   用法：crfs.exe --path=D:\SharedFiles --port=8080 --password=abc
+//   说明：_ARGV 会自动把 --key=value 解析成 _ARGV.key，没有传参时为 null
+
+// 1) 网站根目录
+if( _ARGV.path ){
+    var p = string.trim(_ARGV.path);
+    if(#p){
+        cfgRoot = p;
+        winform.txtMessage.print("命令行指定根目录：" + p);
+    }
+}
+
+// 2) 端口
+if( _ARGV.port ){
+    var pp = string.trim(_ARGV.port);
+    if(#pp){
+        cfgPort = pp;
+        winform.txtMessage.print("命令行指定端口：" + cfgPort);
+    }
+}
+
+// 3) 密码（注意空值判断方式与前两个不同，见下方说明）
+if( _ARGV.password !== null ){
+    cfgPassword = string.trim(_ARGV.password);
+    winform.txtMessage.print("命令行指定密码：" + (#cfgPassword ? cfgPassword : "（空）"));
+}
+
 if(cfgRoot){
     var r = string.trim(cfgRoot);
     if(#r && io.exist(r)){
